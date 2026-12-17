@@ -1,6 +1,6 @@
 {
   "name": "@nerevu/cloudinary-brunch",
-  "version": "4.2.1",
+  "version": "4.2.2",
   "description": "Simple cloudinary uploader for brunch",
   "main": "index.cjs",
   "type": "module",
