@@ -1,0 +1,25 @@
+# Gates for `/land` (see ~/.claude/skills/land/land.example.toml for every key).
+
+lock = "cloudinary-brunch-gate.lock"
+base_branches = ["master", "origin/master"]
+
+# Formats index.cjs and test/*.cjs in place.
+[[gate]]
+name = "prettify"
+command = "npm run prettify"
+mutates = true
+
+# eslint over index.cjs and test/.
+[[gate]]
+name = "lint"
+command = "npm run lint"
+
+# Smoke test: brunch can load the plugin, and failed uploads are reported.
+[[gate]]
+name = "test"
+command = "npm test"
+
+# Fails on any advisory in the installed dependency tree.
+[[gate]]
+name = "audit"
+command = "npm audit"
