@@ -17,19 +17,21 @@ exports = module.exports = class {
     const cloudinaryURL = process.env.CLOUDINARY_URL;
 
     if (this.config.auth) {
-      auth = {
+      const auth = {
         cloud_name: this.config.auth.cloudName,
         api_key: this.config.auth.apiKey,
         api_secret: this.config.auth.apiSecret
       };
 
       cloudinary.config(auth);
-      loggy.info(`[cloudinary] configured for cloud ${auth.cloudName}`);
+      loggy.info(`[cloudinary] configured for cloud ${auth.cloud_name}`);
     } else if (cloudinaryURL) {
       const cloudName = cloudinaryURL.split("@").slice(-1)[0];
       loggy.info(`[cloudinary] configured for cloud ${cloudName}`);
     } else {
-      loggy.wwarn("[cloudinary] no configuration found! Try setting CLOUDINARY_URL env.");
+      loggy.warn(
+        "[cloudinary] no configuration found! Try setting CLOUDINARY_URL env."
+      );
     }
 
     this.config = Object.assign(
