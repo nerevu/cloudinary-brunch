@@ -17,19 +17,21 @@ exports = module.exports = class {
     const cloudinaryURL = process.env.CLOUDINARY_URL;
 
     if (this.config.auth) {
-      auth = {
+      const auth = {
         cloud_name: this.config.auth.cloudName,
         api_key: this.config.auth.apiKey,
         api_secret: this.config.auth.apiSecret
       };
 
       cloudinary.config(auth);
-      loggy.info(`[cloudinary] configured for cloud ${auth.cloudName}`);
+      loggy.info(`[cloudinary] configured for cloud ${auth.cloud_name}`);
     } else if (cloudinaryURL) {
       const cloudName = cloudinaryURL.split("@").slice(-1)[0];
       loggy.info(`[cloudinary] configured for cloud ${cloudName}`);
     } else {
-      loggy.wwarn("[cloudinary] no configuration found! Try setting CLOUDINARY_URL env.");
+      loggy.warn(
+        "[cloudinary] no configuration found! Try setting CLOUDINARY_URL env."
+      );
     }
 
     this.config = Object.assign(
@@ -73,29 +75,47 @@ exports = module.exports = class {
               overwrite: this.config.overwrite
             },
             function(error, result) {
+              if (error) return reject(error);
               newBytes += result.bytes;
-              error ? reject(error) : resolve(result);
+              resolve(result);
             }
           );
         })
       );
     }
 
-    Promise.all(promises)
-      .then(() => {
-        const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
-        const saved = prettyBytes(oldBytes - newBytes);
+    // A failed upload used to crash the build (result is undefined on error).
+    // Report every failure instead, and fail the build once all uploads settle.
+    return Promise.allSettled(promises).then(results => {
+      const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+      const failed = results.filter(result => result.status === "rejected");
+      const uploaded = results.length - failed.length;
+      const saved = prettyBytes(oldBytes - newBytes);
 
-        loggy.info(
-          `[cloudinary] uploaded ${promises.length} ${plur(
-            "image",
-            promises.length
-          )} and saved ${saved} in ${elapsed} sec`
+      loggy.info(
+        `[cloudinary] uploaded ${uploaded} ${plur(
+          "image",
+          uploaded
+        )} and saved ${saved} in ${elapsed} sec`
+      );
+
+      if (failed.length) {
+        const reasons = [
+          ...new Set(
+            failed.map(
+              ({ reason }) => (reason && reason.message) || String(reason)
+            )
+          )
+        ];
+        loggy.error(
+          `[cloudinary] ${failed.length} ${plur(
+            "upload",
+            failed.length
+          )} failed: ${reasons.join("; ")}`
         );
-      })
-      .catch(err => {
-        loggy.error("[cloudinary] error while uploading images:", err.message);
-      });
+        process.exitCode = 1;
+      }
+    });
   }
 
   optimize() {}
