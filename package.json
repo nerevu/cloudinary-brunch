@@ -5,9 +5,9 @@
   "main": "index.cjs",
   "type": "module",
   "scripts": {
-    "prettify": "prettier --write 'index.cjs'",
-    "lint": "eslint index.cjs",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "prettify": "prettier --parser babel --write index.cjs 'test/*.cjs'",
+    "lint": "eslint index.cjs test",
+    "test": "node test/smoke.cjs"
   },
   "repository": {
     "type": "git",
