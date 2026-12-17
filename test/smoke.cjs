@@ -3,6 +3,10 @@
 const assert = require("assert/strict");
 const cloudinary = require("cloudinary").v2;
 
+// The failed uploads below log errors, and loggy turns errors into desktop
+// notifications by spawning notify-send, which CI runners don't have.
+require("loggy").notifications = false;
+
 let calls = 0;
 cloudinary.uploader.upload = (path, options, callback) => {
   const ok = calls++ % 3 === 0;
